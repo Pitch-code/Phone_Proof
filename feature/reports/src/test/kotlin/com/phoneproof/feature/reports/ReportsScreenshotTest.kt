@@ -121,6 +121,7 @@ class ReportsScreenshotTest {
                 ReportDetailScreen(
                     report = report("2-b", 2_000, listOf(pass(), caution())),
                     dateLabel = dateLabel,
+                    onShareImage = {},
                     onShare = {},
                     onExportPdf = {},
                     // Free tier, so the PDF button explains itself rather than disappearing.
@@ -141,6 +142,7 @@ class ReportsScreenshotTest {
                 ReportDetailScreen(
                     report = null,
                     dateLabel = "",
+                    onShareImage = {},
                     onShare = {},
                     onExportPdf = {},
                     canExportPdf = true,

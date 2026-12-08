@@ -91,6 +91,11 @@ fun ReportDetailRoute(
     ReportDetailScreen(
         report = current,
         dateLabel = current?.let { formatReportDate(it.createdAtEpochMs) } ?: "",
+        onShareImage = {
+            if (current != null) {
+                scope.launch { exportAndShareImage(context, current) }
+            }
+        },
         onShare = {
             if (current != null) {
                 val text = current.asPlainText(formatReportDate(current.createdAtEpochMs))
@@ -173,6 +178,41 @@ private suspend fun exportAndSharePdf(
         context.startActivity(Intent.createChooser(send, "Send or print this report"))
     }.onFailure { Diagnostics.error(TAG, "no app could take the PDF", it) }
     Diagnostics.info(TAG, "exported report ${report.id} as ${file.name}")
+}
+
+/**
+ * Renders the summary card to a PNG and hands it to another app.
+ *
+ * Free and unbranded-beyond-PhoneProof on purpose: it is the thing that spreads on WhatsApp, and every copy
+ * carries the app's name. The full, shop-branded, printable document remains the Premium PDF. Off the main
+ * thread and failure-swallowing for the same reasons as the PDF export.
+ */
+private suspend fun exportAndShareImage(
+    context: android.content.Context,
+    report: SavedReport,
+) {
+    val file = withContext(Dispatchers.IO) {
+        runCatching {
+            ReportImageWriter(context).write(report, formatReportDate(report.createdAtEpochMs))
+        }.onFailure { Diagnostics.error(TAG, "writing the summary image failed", it) }.getOrNull()
+    } ?: return
+
+    val uri = runCatching {
+        FileProvider.getUriForFile(context, "${context.packageName}.reports", file)
+    }.onFailure {
+        Diagnostics.error(TAG, "could not make a shareable link for the image", it)
+    }.getOrNull() ?: return
+
+    val send = Intent(Intent.ACTION_SEND).apply {
+        type = "image/png"
+        putExtra(Intent.EXTRA_STREAM, uri)
+        putExtra(Intent.EXTRA_SUBJECT, "PhoneProof report — ${report.deviceLabel}")
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    runCatching {
+        context.startActivity(Intent.createChooser(send, "Share this result"))
+    }.onFailure { Diagnostics.error(TAG, "no app could take the image", it) }
+    Diagnostics.info(TAG, "shared report ${report.id} as an image")
 }
 
 private const val TAG = "Reports"
