@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -202,6 +203,8 @@ fun SettingsRoute(
             scope.launch { repository.setEntitlement(tier) }
             Diagnostics.info(TAG, "entitlement set to ${tier.name} (testing control)")
         },
+        onRateApp = { openPlayListing(context) },
+        onSendFeedback = { sendFeedback(context, versionName, versionCode) },
         modifier = modifier,
     )
 }
@@ -233,6 +236,66 @@ private fun openUrl(context: Context, url: String) {
     }.onFailure { Diagnostics.error(TAG, "could not open $url", it) }
 }
 
+/**
+ * Opens this app's own page in the Play Store so the user can leave a rating.
+ *
+ * Deliberately NOT the In-App Review API. Google's own guidance is explicit that the review card must
+ * not be launched from a "rate me" button — it is for natural pauses in a flow, with no question asked
+ * first. A button the user taps on purpose belongs on the store listing, which is also the only place a
+ * written review can be left.
+ *
+ * `market://` hands straight to the Play app; the `https://` listing is the fallback for a device that
+ * has no Play app installed (an emulator, or a phone where it was removed). The id is read from the
+ * running package rather than hardcoded, so a debug build opens its own listing and not the release one.
+ */
+private fun openPlayListing(context: Context) {
+    val id = context.packageName
+    val market = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$id")).apply {
+        addFlags(
+            Intent.FLAG_ACTIVITY_NEW_TASK or
+                Intent.FLAG_ACTIVITY_MULTIPLE_TASK or
+                Intent.FLAG_ACTIVITY_CLEAR_TOP,
+        )
+    }
+    val opened = runCatching { context.startActivity(market) }.isSuccess
+    if (!opened) {
+        Diagnostics.info(TAG, "no Play app; opening the web listing instead")
+        openUrl(context, "https://play.google.com/store/apps/details?id=$id")
+    }
+}
+
+/**
+ * Opens the user's email app, pre-addressed to support, so feedback reaches a person rather than a form.
+ *
+ * ACTION_SENDTO with a mailto: URI, not ACTION_SEND, so only email apps are offered — a plain SEND would
+ * list every share target and send "feedback" to WhatsApp or the clipboard.
+ *
+ * The build and phone details are pre-filled below a divider because the first thing any bug report needs
+ * is "which phone, which version", and a buyer should not have to dig for either. Nothing here is
+ * collected or sent by the app itself: the email is composed in the user's own mail app and sent only if
+ * they press send, so this adds nothing to what Data safety has to declare.
+ */
+private fun sendFeedback(context: Context, versionName: String, versionCode: Long) {
+    val body = buildString {
+        append("\n\n")
+        append("————————————\n")
+        append("Please write your feedback above this line.\n")
+        append("These details help us understand your phone:\n")
+        append("App version: $versionName ($versionCode)\n")
+        append("Phone: ${Build.MANUFACTURER} ${Build.MODEL}\n")
+        append("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\n")
+    }
+    val intent = Intent(Intent.ACTION_SENDTO).apply {
+        data = Uri.parse("mailto:")
+        putExtra(Intent.EXTRA_EMAIL, arrayOf(SUPPORT_EMAIL))
+        putExtra(Intent.EXTRA_SUBJECT, "PhoneProof feedback (v$versionName)")
+        putExtra(Intent.EXTRA_TEXT, body)
+    }
+    runCatching {
+        context.startActivity(Intent.createChooser(intent, "Send feedback"))
+    }.onFailure { Diagnostics.error(TAG, "could not open an email app", it) }
+}
+
 private fun shareApp(context: Context) {
     runCatching {
         val intent = Intent(Intent.ACTION_SEND).apply {
@@ -252,5 +315,14 @@ private const val TAG = "SettingsRoute"
 /** Hosted on GitHub Pages from docs/ in this repository, so there is no server to run. */
 private const val PRIVACY_POLICY_URL = "https://pitch-code.github.io/Phone_Proof/privacy.html"
 
-/** Points at the repository until the app has a Play listing. */
-private const val STORE_URL = "https://github.com/Pitch-code/Phone_Proof"
+/** Points at the Play listing now the app is published there. */
+private const val STORE_URL = "https://play.google.com/store/apps/details?id=com.phoneproof.app"
+
+/**
+ * Where the "Send feedback" row delivers mail.
+ *
+ * PLACEHOLDER — must be replaced with the real support address before this ships. A feedback row that
+ * mails nowhere is worse than no row at all, so this is kept obviously fake to fail review if it slips
+ * through.
+ */
+private const val SUPPORT_EMAIL = "CHANGE_ME@example.com"
