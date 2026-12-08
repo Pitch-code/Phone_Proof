@@ -70,6 +70,11 @@ val HomeCatalogue: List<HomeCheckEntry> = listOf(
         subtitle = "Some screens only tap themselves once a charger is plugged in",
     ),
     HomeCheckEntry(
+        route = "gps",
+        title = "GPS and location",
+        subtitle = "Can it still find where it is? Best tested outside",
+    ),
+    HomeCheckEntry(
         route = "audio",
         title = "Microphone, earpiece and speaker",
         subtitle = "Three separate parts, measured with a test tone",

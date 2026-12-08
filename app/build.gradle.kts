@@ -271,6 +271,7 @@ dependencies {
     implementation(project(":feature:charging"))
     implementation(project(":feature:radios"))
     implementation(project(":feature:sensortest"))
+    implementation(project(":feature:gpstest"))
     implementation(project(":feature:vibration"))
     // Brings :core:run transitively, since RunState and RunSession are in feature:run's public API.
     implementation(project(":feature:run"))
