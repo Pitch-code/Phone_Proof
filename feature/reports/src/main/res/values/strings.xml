@@ -24,6 +24,7 @@
     <string name="report_detail_gone">This report is no longer saved.</string>
     <!-- %1$s is the Android version, %2$s the date. Positional so either can lead. -->
     <string name="report_detail_subtitle">%1$s · %2$s</string>
+    <string name="report_detail_share_image">Share as image</string>
     <string name="report_detail_share">Share as text</string>
     <string name="report_detail_export_pdf">Save or print as PDF</string>
     <string name="report_detail_export_locked">PDF export is a Premium extra</string>

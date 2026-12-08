@@ -38,6 +38,7 @@ import com.phoneproof.core.reports.summaryLine
 fun ReportDetailScreen(
     report: SavedReport?,
     dateLabel: String,
+    onShareImage: () -> Unit,
     onShare: () -> Unit,
     onExportPdf: () -> Unit,
     /**
@@ -99,6 +100,15 @@ fun ReportDetailScreen(
             modifier = Modifier.padding(vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            // Free, and first: a branded summary card is the thing a buyer actually forwards on WhatsApp.
+            // The full formal document stays the Premium PDF below.
+            OutlinedButton(
+                onClick = onShareImage,
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                shape = RoundedCornerShape(12.dp),
+            ) {
+                Text(stringResource(R.string.report_detail_share_image))
+            }
             OutlinedButton(
                 onClick = onShare,
                 modifier = Modifier.fillMaxWidth().height(48.dp),
