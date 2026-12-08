@@ -72,15 +72,28 @@
       network is Wi-Fi and whether traffic is actually passing, which is how the radio is proved: a phone
       that has joined a network has already transmitted, received and negotiated an address.
 
-      Deliberately NOT requested: ACCESS_FINE_LOCATION. Scanning for nearby networks is the obvious way
-      to test a Wi-Fi radio and it costs a location permission, because Android treats a list of nearby
-      networks as a location — correctly. Association proves more and costs nothing, so there is no scan
-      anywhere in this app. Also not requested: BLUETOOTH_CONNECT and BLUETOOTH_SCAN, which would be
-      needed to pair or discover devices, and CHANGE_WIFI_STATE, which has been unable to toggle Wi-Fi
-      since Android 10 regardless. The buyer is sent to the system's own settings panel instead.
+      The Wi-Fi radio test still requests no location: scanning for nearby networks is the obvious way to
+      test it and it costs a location permission, because Android treats a list of nearby networks as a
+      location — correctly. Association proves more and costs nothing, so there is no network scan anywhere
+      in this app. Also not requested: BLUETOOTH_CONNECT and BLUETOOTH_SCAN, which would be needed to pair
+      or discover devices, and CHANGE_WIFI_STATE, which has been unable to toggle Wi-Fi since Android 10
+      regardless. The buyer is sent to the system's own settings panel instead.
     -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!--
+      Location, for the GPS test — and the one permission this app held off requesting until a feature
+      genuinely needed it. A dead or knocked GPS is a real used-phone fault, and the only way to prove the
+      receiver works is to let it find satellites and a position.
+
+      A runtime permission: asked on the GPS screen, at the moment the buyer taps it, with the reason shown
+      first — never on launch. The location is used on the phone to run the test and is **never stored or
+      sent anywhere**, so the Data safety declaration stays "location: not collected". FINE rather than
+      COARSE because GPS is the point; COARSE would fall back to network location and prove nothing about
+      the receiver. There is no background location: the test runs only while its screen is open.
+    -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!--
       The legacy Bluetooth permission, needed only to read whether the adapter is on, and only up to
       API 30 — from API 31 that call requires no permission at all, so the declaration is capped rather

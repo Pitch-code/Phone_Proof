@@ -40,6 +40,7 @@ import com.phoneproof.feature.sensortest.SensorTestRoute
 import com.phoneproof.feature.settings.RedeemRoute
 import com.phoneproof.feature.settings.SettingsRoute
 import com.phoneproof.feature.storagespeed.StorageSpeedRoute
+import com.phoneproof.feature.gpstest.GpsRoute
 import com.phoneproof.feature.touchgrid.GhostTouchRoute
 import com.phoneproof.feature.touchgrid.MultiTouchRoute
 import com.phoneproof.feature.touchgrid.TouchWhileChargingRoute
@@ -61,6 +62,7 @@ internal object Routes {
     const val MULTI_TOUCH = "multi-touch"
     const val GHOST_TOUCH = "ghost-touch"
     const val TOUCH_WHILE_CHARGING = "touch-while-charging"
+    const val GPS = "gps"
     const val LOCK = "lock"
     const val SCAN = "scan"
     const val STORAGE_SPEED = "storage-speed"
@@ -379,6 +381,13 @@ fun PhoneProofNavHost(
         // while charging is a fault that protects the buyer to know about, and those stay free.
         composable(Routes.TOUCH_WHILE_CHARGING) {
             TouchWhileChargingRoute(modifier = Modifier.fillMaxSize())
+        }
+
+        // A standalone Home check, not a run step: it needs the buyer outside with a clear sky and up to a
+        // minute, which does not belong mid-run. It asks for location only on this screen, at the tap. Free
+        // and never a fault: a blocked GPS is usually just a roof, so the check never condemns the phone.
+        composable(Routes.GPS) {
+            GpsRoute(modifier = Modifier.fillMaxSize())
         }
 
         composable(Routes.SCAN) {

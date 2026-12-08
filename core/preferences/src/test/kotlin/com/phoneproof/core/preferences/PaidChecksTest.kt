@@ -106,6 +106,7 @@ class PaidChecksTest {
             "touch",          // dead strips on the glass
             "ghost-touch",    // a screen that taps itself — intermittent, and the fault a seller can hide
             "touch-while-charging", // the same fault, but only under charge — a charger away from unnoticed
+            "gps",            // a dead GPS strands a buyer at navigation; a roof is the only usual blocker
             "screen-patterns", // dead pixels and burn-in
             "audio",          // a phone that cannot take a call
             "camera",         // among the first three reasons anyone buys a phone

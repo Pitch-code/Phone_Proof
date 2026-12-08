@@ -54,6 +54,10 @@
   <li>Whether any app holds device-administrator control, and whether the phone shows signs of root or an
       unlocked bootloader</li>
   <li>Which parts of the screen respond to touch, and whether the screen registers touches on its own</li>
+  <li>Whether NFC is present and switched on</li>
+  <li><strong>Only during the GPS test, and only if you allow it:</strong> how many GPS satellites the
+      phone can see and whether it can lock a position. Your location is used on the phone to run that one
+      test and is never stored or sent.</li>
 </ul>
 <p>
   All of it stays in the app's private storage on the device. None of it is transmitted anywhere, and it
@@ -87,19 +91,24 @@
   Some things are worth naming because people reasonably assume an inspection app reads them.
   It does not, and on modern Android it cannot: your <strong>IMEI or serial number</strong>
   (restricted to system apps since Android 10), your contacts, your messages, your call log, your
-  photos, your location, and your accounts. The radio test proves Wi-Fi by joining a network rather than
-  scanning for nearby ones, precisely so it never needs your location.
+  photos, and your accounts. The one thing it does read, with your permission, is your location — but only
+  while the GPS test is running, only to prove the GPS works, and never stored or sent. The Wi-Fi test
+  still proves the radio by joining a network rather than scanning for nearby ones, so it never needs your
+  location.
 </p>
 
 <h2>Permissions</h2>
-<p>Two permissions are requested <strong>at the moment you use the test that needs them</strong>, with the
-  reason shown on screen:</p>
+<p>Three permissions are requested <strong>at the moment you use the test that needs them</strong>, with
+  the reason shown on screen:</p>
 <ul>
   <li><strong>Camera</strong> — the camera test opens each lens for about a second to check it produces a
     live image. A few frames are read into memory and measured, then discarded. No photo is taken and
     nothing is written to storage.</li>
   <li><strong>Microphone</strong> — the audio test plays a tone and measures it to check the microphone,
     earpiece and speaker. Nothing is recorded or saved.</li>
+  <li><strong>Location</strong> — the GPS test reads how many satellites the phone can see and whether it
+    can lock a position, to prove the GPS works. It is used only while that test is on screen, never in
+    the background, and never stored or sent. Fine location, because testing the GPS is the whole point.</li>
 </ul>
 <p>The rest are install-time permissions: granted when the app is installed, never prompted for, and not
   treated as sensitive by Google Play.</p>
