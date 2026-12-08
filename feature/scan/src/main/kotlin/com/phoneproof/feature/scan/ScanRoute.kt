@@ -11,6 +11,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.phoneproof.checks.device.BatteryCheck
 import com.phoneproof.checks.device.BiometricSensorCheck
+import com.phoneproof.checks.device.NfcCheck
 import com.phoneproof.checks.device.BuildIntegrityCheck
 import com.phoneproof.checks.device.DeviceFacts
 import com.phoneproof.checks.device.DisplayCheck
@@ -22,6 +23,7 @@ import com.phoneproof.checks.emilock.EmiLockEvaluator
 import com.phoneproof.core.device.BatteryFactsReader
 import com.phoneproof.core.device.BiometricProbe
 import com.phoneproof.core.device.DeviceAdminInspector
+import com.phoneproof.core.device.NfcProbe
 import com.phoneproof.core.device.DeviceFactsReader
 import com.phoneproof.core.device.RootSignalsReader
 import com.phoneproof.core.device.androidLabel
@@ -232,6 +234,12 @@ private fun tasks(context: Context, facts: DeviceFacts?): List<ScanTask> {
     // phone on the buyer's inability to unlock it.
     tasks += ScanTask(BiometricSensorCheck.CHECK_ID, "Checking fingerprint and face unlock") {
         BiometricSensorCheck.evaluate(BiometricProbe(context).read())
+    }
+
+    // Another declared-capability read, folded in beside biometric: does the phone have NFC, and is it on?
+    // No permission — reading the adapter state needs none; only exchanging data with a tag would.
+    tasks += ScanTask(NfcCheck.CHECK_ID, "Checking NFC") {
+        NfcCheck.evaluate(NfcProbe(context).read())
     }
 
     return tasks
