@@ -318,11 +318,5 @@ private const val PRIVACY_POLICY_URL = "https://pitch-code.github.io/Phone_Proof
 /** Points at the Play listing now the app is published there. */
 private const val STORE_URL = "https://play.google.com/store/apps/details?id=com.phoneproof.app"
 
-/**
- * Where the "Send feedback" row delivers mail.
- *
- * PLACEHOLDER — must be replaced with the real support address before this ships. A feedback row that
- * mails nowhere is worse than no row at all, so this is kept obviously fake to fail review if it slips
- * through.
- */
-private const val SUPPORT_EMAIL = "CHANGE_ME@example.com"
+/** Where the "Send feedback" row delivers mail. The developer's support inbox. */
+private const val SUPPORT_EMAIL = "veerar77.ai@gmail.com"
