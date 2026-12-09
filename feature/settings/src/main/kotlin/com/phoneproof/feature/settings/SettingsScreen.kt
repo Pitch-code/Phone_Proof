@@ -81,6 +81,10 @@ fun SettingsScreen(
     onPickLogo: () -> Unit = {},
     onRemoveLogo: () -> Unit = {},
     onEntitlementSelected: (Entitlement) -> Unit = {},
+    /** Opens the Play Store listing so the user can leave a rating. See SettingsRoute.openPlayListing. */
+    onRateApp: () -> Unit = {},
+    /** Opens the user's email app, pre-addressed to support with the build and phone details filled in. */
+    onSendFeedback: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val scroll = rememberScrollState()
@@ -283,6 +287,16 @@ fun SettingsScreen(
         // draws a switcher for every tier; the release one draws nothing. So a shipped APK contains no
         // code that can grant a paid tier — there is no flag here to get wrong.
         TierOverride(current = state.entitlement, onSelect = onEntitlementSelected)
+
+        // Rating and feedback given a section of their own rather than buried in "About", because
+        // the app genuinely depends on both: a used-phone tool lives or dies on whether buyers trust
+        // it, and the only two signals of that are store ratings and the messages people send. Kept
+        // as two plain rows with no pre-question — Google's In-App Review rules forbid asking "do you
+        // like the app?" before a rating, and the same restraint reads better here.
+        Section("Help improve PhoneProof") {
+            ActionRow("Rate this app", onRateApp)
+            ActionRow("Send feedback", onSendFeedback)
+        }
 
         Section("About") {
             InfoRow("Version", state.versionName)
