@@ -26,8 +26,6 @@ import com.google.common.truth.Truth.assertThat
 import com.phoneproof.checks.media.CameraCheck
 import com.phoneproof.checks.media.CameraFacing
 import com.phoneproof.checks.media.CameraFrameStats
-import com.phoneproof.checks.media.HeardTone
-import com.phoneproof.checks.media.TorchCheck
 import com.phoneproof.core.designsystem.theme.PhoneProofTheme
 import com.phoneproof.core.designsystem.theme.ThemeMode
 import com.phoneproof.core.media.CameraInfo
@@ -163,15 +161,13 @@ class CameraTestScreenshotTest {
                 ) {
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "Cameras and flashlight",
+                        text = "Cameras",
                         style = MaterialTheme.typography.titleLarge,
                         color = PhoneProofTheme.colors.textPrimary,
                     )
                     CameraTestScreen(
                         state = state,
                         onTestCameras = {},
-                        onLightTorch = {},
-                        onAnswerLit = {},
                         onRestart = {},
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -201,7 +197,7 @@ class CameraTestScreenshotTest {
         render(
             "2-both-pass",
             CameraTestUiState(
-                stage = CameraStage.CAMERAS_DONE,
+                stage = CameraStage.FINISHED,
                 cameras = twoCameras,
                 results = listOf(
                     CameraCheck.evaluate(
@@ -222,30 +218,13 @@ class CameraTestScreenshotTest {
         render(
             "3-flat-black",
             CameraTestUiState(
-                stage = CameraStage.CAMERAS_DONE,
+                stage = CameraStage.FINISHED,
                 cameras = twoCameras,
                 results = listOf(
                     CameraCheck.evaluate(
                         CameraFrameStats(CameraFacing.BACK, 8, 0.01f, 0.002f, false),
                     ),
                 ),
-            ),
-        )
-    }
-
-    @Test
-    fun the_torch_is_lit_and_the_buyer_is_asked() {
-        // Measure-then-ask again. Both answers must be weighted identically — the app has no stake in
-        // which is true, and "Yes" as a primary action would nudge toward the reassuring one.
-        render(
-            "4-torch-asking",
-            CameraTestUiState(
-                stage = CameraStage.TORCH_LIT,
-                cameras = twoCameras,
-                results = listOf(
-                    CameraCheck.evaluate(CameraFrameStats(CameraFacing.BACK, 8, 0.42f, 0.21f, false)),
-                ),
-                torch = TorchCheck.evaluate(flashAvailable = true, accepted = true),
             ),
         )
     }
@@ -264,7 +243,6 @@ class CameraTestScreenshotTest {
                         CameraFrameStats(CameraFacing.BACK, 8, 0.40f, 0.30f, true),
                     ),
                 ),
-                torch = TorchCheck.evaluate(true, accepted = true, lit = HeardTone.NO),
             ),
             themeMode = ThemeMode.DARK,
         )
@@ -293,7 +271,7 @@ class CameraTestScreenshotTest {
         render(
             "7-frames-with-results",
             CameraTestUiState(
-                stage = CameraStage.CAMERAS_DONE,
+                stage = CameraStage.FINISHED,
                 cameras = twoCameras,
                 results = listOf(
                     CameraCheck.evaluate(backStats),
@@ -315,7 +293,7 @@ class CameraTestScreenshotTest {
         render(
             "8-specs-without-frames",
             CameraTestUiState(
-                stage = CameraStage.CAMERAS_DONE,
+                stage = CameraStage.FINISHED,
                 cameras = twoCameras,
                 results = listOf(
                     CameraCheck.evaluate(

@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,7 +40,7 @@ import com.phoneproof.core.designsystem.theme.PhoneProofTheme
 import com.phoneproof.core.designsystem.theme.rememberAnimationsEnabled
 
 /**
- * Cameras first, then the torch.
+ * The cameras. The flashlight is a separate screen now — see FlashTestScreen.
  *
  * No viewfinder, and that is deliberate rather than unfinished. A preview would be reassuring to look at
  * and would make the measurement depend on a composable being laid out, visible and correctly sized —
@@ -52,8 +51,6 @@ import com.phoneproof.core.designsystem.theme.rememberAnimationsEnabled
 fun CameraTestScreen(
     state: CameraTestUiState,
     onTestCameras: () -> Unit,
-    onLightTorch: () -> Unit,
-    onAnswerLit: (Boolean) -> Unit,
     onRestart: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -118,45 +115,9 @@ fun CameraTestScreen(
             )
             CheckResultCard(result)
         }
-        state.torch?.let { CheckResultCard(it) }
-
         when (state.stage) {
             CameraStage.READY -> if (state.cameras.isNotEmpty()) {
                 Primary(text = "Test the cameras", onClick = onTestCameras)
-            }
-
-            CameraStage.CAMERAS_DONE -> if (state.hasFlash) {
-                Primary(text = "Now test the flashlight", onClick = onLightTorch, pulse = true)
-            } else {
-                Primary(text = "Check the flashlight", onClick = onLightTorch)
-            }
-
-            CameraStage.TORCH_LIT -> {
-                Text(
-                    text = "Look at the back of the phone. Did the flash light up?",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = PhoneProofTheme.colors.textPrimary,
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center,
-                )
-                // Both answers identical, as on the speaker question. The app has no stake in which is
-                // true, and drawing "Yes" as the primary action would nudge toward the reassuring answer —
-                // the one that costs the buyer money.
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    OutlinedButton(
-                        onClick = { onAnswerLit(false) },
-                        modifier = Modifier.weight(1f).height(52.dp),
-                        shape = RoundedCornerShape(12.dp),
-                    ) { Text("No", style = MaterialTheme.typography.titleMedium) }
-                    OutlinedButton(
-                        onClick = { onAnswerLit(true) },
-                        modifier = Modifier.weight(1f).height(52.dp),
-                        shape = RoundedCornerShape(12.dp),
-                    ) { Text("Yes", style = MaterialTheme.typography.titleMedium) }
-                }
             }
 
             CameraStage.FINISHED ->

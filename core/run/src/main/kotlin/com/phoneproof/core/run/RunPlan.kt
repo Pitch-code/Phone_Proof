@@ -101,10 +101,21 @@ object RunPlan {
         ),
         RunStep(
             id = "camera",
-            title = "Cameras and flashlight",
+            title = "Cameras",
             why = "Every lens has to produce a live picture, not just open",
             effort = StepEffort.HANDS_ON,
-            typicalSeconds = 40,
+            typicalSeconds = 30,
+        ),
+        // The flashlight is its own step rather than a tail on the camera test. It needs no permission at
+        // all — switching the torch on is a system call that asks for nothing — so splitting it means a
+        // buyer who refused the camera can still test the flash, and the two faults read as the two
+        // separate repairs they are.
+        RunStep(
+            id = "flashlight",
+            title = "Flashlight",
+            why = "A dead flash means no torch and poor photos in low light",
+            effort = StepEffort.HANDS_ON,
+            typicalSeconds = 15,
         ),
         // Straight after the camera because it is the other test done with the phone held up and turned
         // about, and because it asks for no permission at all — a good thing to reach while the buyer is

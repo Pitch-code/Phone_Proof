@@ -81,8 +81,13 @@ val HomeCatalogue: List<HomeCheckEntry> = listOf(
     ),
     HomeCheckEntry(
         route = "camera",
-        title = "Cameras and flashlight",
+        title = "Cameras",
         subtitle = "Is each sensor producing a live picture?",
+    ),
+    HomeCheckEntry(
+        route = "flashlight",
+        title = "Flashlight",
+        subtitle = "Does the torch actually light up? Needs no permission",
     ),
     HomeCheckEntry(
         route = "volume-buttons",

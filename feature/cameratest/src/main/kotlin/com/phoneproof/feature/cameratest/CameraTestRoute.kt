@@ -31,10 +31,11 @@ import com.phoneproof.core.model.CheckResult
 import com.phoneproof.core.permissions.PermissionGate
 
 /**
- * Stateful entry point for the camera and torch tests.
+ * Stateful entry point for the camera tests.
  *
  * The permission gate wraps only the part that needs it. Enumerating cameras needs nothing — the
- * characteristics are public — so the count is not what is gated; opening them is.
+ * characteristics are public — so the count is not what is gated; opening them is. The flashlight is a
+ * separate screen ([FlashTestRoute]) with no gate at all, because lighting the torch needs no permission.
  */
 @Composable
 fun CameraTestRoute(
@@ -52,7 +53,7 @@ fun CameraTestRoute(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Spacer(Modifier.height(6.dp))
-        ScreenTitle("Cameras and flashlight")
+        ScreenTitle("Cameras")
 
         PermissionGate(
             permission = Manifest.permission.CAMERA,
@@ -78,16 +79,14 @@ private fun Granted(onResults: (List<CheckResult>) -> Unit) {
     val viewModel: CameraTestViewModel = viewModel { CameraTestViewModel(probe) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    // One result per lens plus the torch, so this step contributes several rows to the report.
-    LaunchedEffect(state.results, state.torch) {
-        onResults(state.results + listOfNotNull(state.torch))
+    // One result per lens, so this step contributes a row per camera to the report.
+    LaunchedEffect(state.results) {
+        onResults(state.results)
     }
 
     CameraTestScreen(
         state = state,
         onTestCameras = viewModel::testCameras,
-        onLightTorch = viewModel::lightTheTorch,
-        onAnswerLit = viewModel::answerLit,
         onRestart = viewModel::restart,
         modifier = Modifier.fillMaxSize(),
     )

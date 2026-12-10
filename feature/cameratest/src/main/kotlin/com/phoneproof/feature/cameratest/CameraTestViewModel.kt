@@ -4,8 +4,6 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.phoneproof.checks.media.CameraCheck
-import com.phoneproof.checks.media.HeardTone
-import com.phoneproof.checks.media.TorchCheck
 import com.phoneproof.core.media.CameraInfo
 import com.phoneproof.core.media.CameraProbe
 import androidx.compose.ui.graphics.ImageBitmap
@@ -23,11 +21,6 @@ enum class CameraStage {
     TESTING,
 
     /** Every camera has a verdict. */
-    CAMERAS_DONE,
-
-    /** The torch is lit and the buyer is being asked whether they can see it. */
-    TORCH_LIT,
-
     FINISHED,
 }
 
@@ -36,7 +29,6 @@ data class CameraTestUiState(
     val stage: CameraStage = CameraStage.READY,
     val cameras: List<CameraInfo> = emptyList(),
     val results: List<CheckResult> = emptyList(),
-    val torch: CheckResult? = null,
     /** Which camera is being tested right now, for the progress line. */
     val testing: String? = null,
     /**
@@ -51,15 +43,17 @@ data class CameraTestUiState(
      */
     val frames: Map<String, ImageBitmap> = emptyMap(),
 ) {
-    val hasFlash: Boolean get() = cameras.any { it.hasFlash }
-
     /** How far to turn a camera's frames so they are the right way up on screen. */
     fun rotationFor(label: String): Int =
         cameras.firstOrNull { it.facing.label == label }?.sensorOrientation ?: 0
 }
 
 /**
- * Drives the camera and torch tests.
+ * Drives the camera tests.
+ *
+ * The flashlight used to be the last stage of this screen; it is now its own test — see
+ * [FlashTestViewModel] — because lighting the torch needs no permission and opening a camera does, so
+ * folding them together gated the free check behind the costly one.
  *
  * The cameras are enumerated in the constructor, which needs no permission — characteristics are public.
  * That means the screen can say *what* it is about to test before asking for anything, and "this will
@@ -77,7 +71,6 @@ class CameraTestViewModel(
         _uiState.value = _uiState.value.copy(
             stage = CameraStage.TESTING,
             results = emptyList(),
-            torch = null,
             // Cleared, so a re-run never shows the previous attempt's picture next to this attempt's
             // verdict. That pairing is exactly how a buyer would end up trusting a stale frame.
             frames = emptyMap(),
@@ -102,50 +95,11 @@ class CameraTestViewModel(
                 gathered += CameraCheck.evaluate(stats)
                 _uiState.value = _uiState.value.copy(results = gathered.toList())
             }
-            _uiState.value = _uiState.value.copy(stage = CameraStage.CAMERAS_DONE, testing = null)
+            _uiState.value = _uiState.value.copy(stage = CameraStage.FINISHED, testing = null)
         }
     }
 
-    fun lightTheTorch() {
-        val flashAvailable = _uiState.value.hasFlash
-        val accepted = if (flashAvailable) probe.setTorch(true) else false
-
-        val result = TorchCheck.evaluate(flashAvailable = flashAvailable, accepted = accepted)
-        _uiState.value = _uiState.value.copy(
-            // Only asks when the torch is actually lit. If the platform refused, or there is no flash,
-            // the verdict is already final and asking "did you see it?" would be asking about something
-            // the app never attempted.
-            stage = if (flashAvailable && accepted) CameraStage.TORCH_LIT else CameraStage.FINISHED,
-            torch = result,
-        )
-    }
-
-    fun answerLit(lit: Boolean) {
-        probe.setTorch(false)
-        _uiState.value = _uiState.value.copy(
-            stage = CameraStage.FINISHED,
-            torch = TorchCheck.evaluate(
-                flashAvailable = true,
-                accepted = true,
-                lit = if (lit) HeardTone.YES else HeardTone.NO,
-            ),
-        )
-    }
-
     fun restart() {
-        probe.setTorch(false)
         _uiState.value = CameraTestUiState(cameras = probe.inventory())
-    }
-
-    /**
-     * Turns the torch off on the way out.
-     *
-     * Without this, a buyer who leaves the screen mid-question hands back a phone with the flash blazing
-     * and no obvious way to stop it — the app's own control is gone with the screen. Leaving a stranger's
-     * torch on is also a fast way to heat the phone and flatten the battery it is about to be judged on.
-     */
-    override fun onCleared() {
-        probe.setTorch(false)
-        super.onCleared()
     }
 }

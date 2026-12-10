@@ -110,6 +110,7 @@ class PaidChecksTest {
             "screen-patterns", // dead pixels and burn-in
             "audio",          // a phone that cannot take a call
             "camera",         // among the first three reasons anyone buys a phone
+            "flashlight",     // no torch at all, and poor low-light photos
             "sensors",        // a dead proximity sensor ends calls against a cheek
             "storage-speed",  // recycled flash: full size, terrible quality
             "volume-buttons", // self-testable, so locking it would be pettiness rather than a model
