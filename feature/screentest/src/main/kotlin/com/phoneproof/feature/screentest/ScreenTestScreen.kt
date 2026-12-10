@@ -175,7 +175,11 @@ private fun PatternLayout(
             // the light, which is the worst possible reading condition in the app.
             Text(
                 text = "${pattern.name} · ${state.position} of ${state.total}",
-                style = MaterialTheme.typography.titleMedium,
+                // headlineSmall and bold, up from titleMedium. This is read at arm's length with the
+                // phone tilted to catch the light — the worst reading condition in the app — and it was
+                // reported as too small. The colour name is the heading of the screen, so it leads.
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
                 color = ink,
             )
             // lookFor was written for all six patterns and then never rendered, while its own
@@ -184,9 +188,10 @@ private fun PatternLayout(
             // subpixel the eye notices most. It is the most useful line on the screen.
             Text(
                 text = pattern.lookFor,
-                // bodyMedium, up from labelSmall. This is the most useful sentence on the screen —
-                // it is what tells the buyer that stuck pixels are invisible on white.
-                style = MaterialTheme.typography.bodyMedium,
+                // titleLarge, up from bodyMedium. This is the most useful sentence on the screen — it is
+                // what tells the buyer that stuck pixels are invisible on white — and it has to carry at
+                // arm's length, so it is now a size clearly larger than body text rather than the same.
+                style = MaterialTheme.typography.titleLarge,
                 color = ink,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 24.dp),
@@ -196,7 +201,8 @@ private fun PatternLayout(
             // screen deliberately viewed at arm's length while the phone is tilted to catch light.
             Text(
                 text = "Tap for the next colour",
-                style = MaterialTheme.typography.bodyMedium,
+                // titleMedium, up from bodyMedium, to match the larger lines around it.
+                style = MaterialTheme.typography.titleMedium,
                 color = ink,
             )
             // Underlined, because the render showed it looking exactly like the static hint above
@@ -208,7 +214,9 @@ private fun PatternLayout(
             // thing on the panel.
             Text(
                 text = "I saw something",
-                style = MaterialTheme.typography.titleMedium,
+                // titleLarge, up from titleMedium. The only control on the panel, so it must not be the
+                // smaller of the prominent lines; it now matches the colour name for weight.
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = ink,
                 textDecoration = TextDecoration.Underline,

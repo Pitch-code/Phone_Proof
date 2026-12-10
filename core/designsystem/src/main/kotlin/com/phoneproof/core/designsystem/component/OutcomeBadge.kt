@@ -12,6 +12,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -30,12 +31,36 @@ import com.phoneproof.core.model.CheckOutcome
 fun OutcomeBadge(
     outcome: CheckOutcome,
     modifier: Modifier = Modifier,
+    /**
+     * 0 at rest, up to 1 at the peak of the slow PROBLEM breathe.
+     *
+     * Driven from [CheckResultCard] so the badge pulses in step with the card border it sits on, and only
+     * there — lists pass nothing, so a history of past reports does not have a dozen badges breathing at
+     * once. Ignored for every outcome but FAIL: a pass or a caution has no business drawing the eye.
+     */
+    pulse: Float = 0f,
 ) {
     val accent = outcome.accent()
+    val isProblem = outcome == CheckOutcome.FAIL
+    // On a PROBLEM badge the fill warms toward the full red and the outline strengthens as the pulse
+    // rises, so the verdict marker itself breathes rather than only the card around it. The text stays
+    // fully opaque throughout — fading a word in and out would hurt reading, and a buyer being able to
+    // read "PROBLEM" is the whole point. At pulse 0 this is exactly the resting badge, so nothing that
+    // renders a still frame (a screenshot, a phone with animation switched off) changes at all.
+    val badgeFill = if (isProblem) {
+        lerp(PhoneProofTheme.colors.fill(accent), accent, 0.22f * pulse)
+    } else {
+        PhoneProofTheme.colors.fill(accent)
+    }
+    val badgeOutline = if (isProblem) {
+        lerp(PhoneProofTheme.colors.outline(accent), accent, 0.5f * pulse)
+    } else {
+        PhoneProofTheme.colors.outline(accent)
+    }
     Row(
         modifier = modifier
-            .background(PhoneProofTheme.colors.fill(accent), RoundedCornerShape(6.dp))
-            .border(1.dp, PhoneProofTheme.colors.outline(accent), RoundedCornerShape(6.dp))
+            .background(badgeFill, RoundedCornerShape(6.dp))
+            .border(1.dp, badgeOutline, RoundedCornerShape(6.dp))
             .padding(horizontal = 8.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
