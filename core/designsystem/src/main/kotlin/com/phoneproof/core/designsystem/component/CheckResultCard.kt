@@ -134,7 +134,7 @@ fun CheckResultCard(
                     color = PhoneProofTheme.colors.textPrimary,
                 )
             }
-            OutcomeBadge(result.outcome)
+            OutcomeBadge(result.outcome, pulse = pulse)
         }
 
         CategoryChip(category)
