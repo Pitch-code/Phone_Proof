@@ -18,6 +18,7 @@ import com.phoneproof.core.run.RunSession
 import com.phoneproof.feature.audiotest.AudioTestRoute
 import com.phoneproof.feature.buttons.VolumeButtonsRoute
 import com.phoneproof.feature.cameratest.CameraTestRoute
+import com.phoneproof.feature.cameratest.FlashTestRoute
 import com.phoneproof.feature.charging.ChargingRoute
 import com.phoneproof.feature.claims.ClaimsRoute
 import com.phoneproof.feature.diagnostics.DiagnosticsRoute
@@ -93,6 +94,7 @@ internal object Routes {
     const val IMEI = "imei"
     const val AUDIO = "audio"
     const val CAMERA = "camera"
+    const val FLASHLIGHT = "flashlight"
     const val SENSORS = "sensors"
     const val VOLUME_BUTTONS = "volume-buttons"
     const val VIBRATION = "vibration"
@@ -216,6 +218,15 @@ fun PhoneProofNavHost(
         composable(Routes.CAMERA) {
             CameraTestRoute(
                 onResults = { runSession.record(Routes.CAMERA, it) },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
+        // Its own destination, with no permission gate: lighting the torch is a system call that needs
+        // nothing, so a buyer who declined the camera can still reach this.
+        composable(Routes.FLASHLIGHT) {
+            FlashTestRoute(
+                onResults = { runSession.record(Routes.FLASHLIGHT, it) },
                 modifier = Modifier.fillMaxSize(),
             )
         }
